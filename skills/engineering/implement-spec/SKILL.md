@@ -29,9 +29,9 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 4. Use a fresh **implementer subagent** for each ticket, each in its own worktree on its own branch. Each implementer subagent:
    - confirms its worktree is based on the integration branch before starting, and resets onto it if not;
    - calls the Skill tool with `tdd` to build the ticket;
-   - merges the integration branch tip into its own branch before reporting done
+   - when the ticket is complete, runs `git rebase <integration-branch>` in its own worktree, keeping each ticket commit separate. It resolves any conflicts there, runs the required checks on the rebased tip, and reports the verified commit SHA once the checks pass.
 
-5. Once an **implementer subagent** completes, merge its work to the integration branch with a **merger subagent**.
+5. Have a **merger subagent** land one completed ticket at a time with `git merge --ff-only <verified-sha>` in the integration worktree. If another ticket advances the integration branch before landing, have the implementer rebase onto the new tip and rerun the checks before retrying.
 
 6. If this changes the **frontier** of available tickets, kick off more **implementer subagents** to work on the new tickets. This allows for maximum concurrency.
 
